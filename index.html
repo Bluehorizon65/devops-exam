@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Master Study Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 300px;
+            --primary: #3b82f6;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --code-bg: #000000;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+        }
+
+        /* Sidebar */
+        nav {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #1e293b;
+            position: fixed;
+            border-right: 1px solid #334155;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .sidebar-title {
+            padding: 25px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #334155;
+        }
+
+        nav ul { list-style: none; padding: 0; margin: 0; }
+
+        nav li a {
+            display: block;
+            padding: 15px 25px;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: 0.2s;
+            border-left: 3px solid transparent;
+            font-size: 0.9rem;
+        }
+
+        nav li a:hover, nav li a.active {
+            background: #334155;
+            color: #fff;
+            border-left-color: var(--primary);
+        }
+
+        /* Content Area */
+        main {
+            margin-left: var(--sidebar-width);
+            padding: 50px;
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: 2.2rem; color: var(--primary); margin-bottom: 30px; }
+        h2 { font-size: 1.4rem; color: #60a5fa; margin-top: 40px; border-left: 4px solid var(--primary); padding-left: 15px; }
+        
+        .filename {
+            display: inline-block;
+            background: #334155;
+            color: #38bdf8;
+            padding: 4px 12px;
+            border-radius: 6px 6px 0 0;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin-top: 20px;
+        }
+
+        .code-block {
+            position: relative;
+            background: var(--code-bg);
+            border: 1px solid #334155;
+            border-radius: 0 8px 8px 8px;
+            margin-bottom: 30px;
+        }
+
+        pre {
+            margin: 0;
+            padding: 20px;
+            overflow-x: auto;
+            color: #e2e8f0;
+            font-family: 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .copy-btn:hover { background: var(--primary); }
+
+        p { color: #94a3b8; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="sidebar-title">DevOps All-In-One</div>
+    <ul>
+        <li><a href="#" onclick="show('mod1')" class="active">Module 1: Monolithic App</a></li>
+        <li><a href="#" onclick="show('mod2')">Module 2: Container & Hub</a></li>
+        <li><a href="#" onclick="show('micro')">Module 3: Microservices</a></li>
+        <li><a href="#" onclick="show('mod4')">Module 4: Multi-Container Docker</a></li>
+        <li><a href="#" onclick="show('ansible')">Module 5: Ansible & Swarm</a></li>
+        <li><a href="#" onclick="show('mod6')">Module 6: Self-Healing (Consul)</a></li>
+        <li><a href="#" onclick="show('cicd')">Module 7: CI/CD (Pytest)</a></li>
+        <li><a href="#" onclick="show('jenkins')">Module 8: Jenkins Pipeline</a></li>
+        <li><a href="#" onclick="show('k8s')">Module 9: Kubernetes (K8s)</a></li>
+        <li><a href="#" onclick="show('actions')">Module 10: GitHub Actions Hub</a></li>
+    </ul>
+</nav>
+
+<main>
+    <!-- MODULE 1 -->
+    <div id="mod1" class="content-section active">
+        <h1>Module 1: Monolithic Code</h1>
+        <p>A single Flask application containing all business logic and a shared database.</p>
+        <span class="filename">app.py</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>from flask import Flask,jsonify,request
+
+app=Flask(__name__)
+
+#data base
+data_base={
+    'users':{
+        'userid':'test',
+        'password':'pass'
+    },
+    'invetory':{
+        'laptop':20,
+        'phone':50
+    }
+}
+
+# login part
+@app.route('/login', methods=['POST'])
+def login():
+    user=request.json.get('data')
+    
+    if user['userid']==data_base['users']['userid']:
+        status={'info':'logged in'}
+        return jsonify(status)
+    else:
+        status={'info':'invalid'}
+        return jsonify(status)
+
+@app.route('/inventory',methods=['GET'])
+def inv():
+    return jsonify(data_base['invetory'])
+
+@app.route('/checkout',methods=['GET'])
+def checkout():
+    data=request.json.get('data')
+    if data['product_name'] in list(data_base['invetory'].keys()):
+        send_mail()
+        return jsonify({'status':f"product to be checked out is {data['product_name']}"})
+    else:
+        return jsonify({'status':'product not present'})
+
+def send_mail():
+    return jsonify('mail has been send regarding the product')
+
+if __name__ == '__main__':
+    app.run(host='localhost',port=5000)</pre>
+        </div>
+    </div>
+
+    <!-- MODULE 2 -->
+    <div id="mod2" class="content-section">
+        <h1>Module 2: Containerization & Hub</h1>
+        <h2>Flask Application Code</h2>
+        <span class="filename">app.py</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>from flask import Flask
+app=Flask(__name__)
+
+@app.route('/')
+def test():
+    return '&lt;h1&gt; hello from flask &lt;h1&gt;'
+
+@app.route('/welcome')
+def wel():
+    return '&lt;h1&gt; hello how are you &lt;h1&gt;'
+
+if __name__ == '__main__':
+    app.run(host='localhost',port=1000,debug=True)</pre>
+        </div>
+
+        <span class="filename">requirements.txt</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>Flask</pre>
+        </div>
+
+        <span class="filename">Dockerfile</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>FROM python:3.9-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["python", "app.py"]</pre>
+        </div>
+
+        <h2>Docker Commands</h2>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre># Build and Run Local
+docker built -t app.py .
+docker run -p 8000:8000 app.py
+
+# Docker Hub Deployment
+docker login
+docker push hisham/app.py
+
+# Pull and Run
+docker pull hisham/app.py
+docker run -p 8000:8000 hisham/app.py</pre>
+        </div>
+    </div>
+
+    <!-- MICROSERVICES -->
+    <div id="micro" class="content-section">
+        <h1>Microservice Code</h1>
+        <p>Decoupled architecture with separate services for Catalog and Email.</p>
+        
+        <span class="filename">Catalog.py (Port 1000)</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>from flask import Flask,jsonify,request
+
+app=Flask(__name__)
+
+db={
+    '1':{
+        'name':'laptop',
+        'price':100,
+        'stock':10
+    },
+    '2':{
+        'name':'phone',
+        'price':200,
+        'stock':5
+    }
+}
+
+@app.route('/inventory')
+def inv():
+    for key,value in db.items():
+        if value['stock']>0:
+            val={
+                'name':value['name'],
+                'price':value['price']}
+            return jsonify(val)
+        else:
+            return jsonify({'status':'product stock is low'})
+
+if __name__=='__main__':
+    app.run(host='localhost',port=1000,debug=True)</pre>
+        </div>
+
+        <span class="filename">emails.py (Port 2000)</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>from flask import Flask,request,jsonify
+
+app=Flask(__name__)
+
+@app.route('/email',methods=['POST'])
+def send_mail():
+    data=request.json.get('mail')
+    
+    if data:
+        return jsonify({'status':f'send mail to the recepient regarding the product purchase {data}'})
+    else:
+        return jsonify({'status':'mail not found'})
+
+if __name__=='__main__':
+    app.run(host='localhost',port=2000,debug=True)</pre>
+        </div>
+    </div>
+
+    <!-- MODULE 4 -->
+    <div id="mod4" class="content-section">
+        <h1>Module 4: Multi-Container & Compose</h1>
+        <span class="filename">Dockerfile</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>FROM python:3.9-slim
+WORKDIR /app
+COPY . .
+RUN pip install flask
+CMD ["python", "app.py"]</pre>
+        </div>
+
+        <span class="filename">app.py</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre># Simple Flask app
+from flask import Flask
+app = Flask(__name__)
+@app.route('/')
+def hello(): return "Hello World"
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)</pre>
+        </div>
+
+        <span class="filename">docker-compose.yml</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>version: '3.8'
+services:
+  web:
+    build: .             
+    image: my-flask-app  
+    ports:
+      - "5000:5000"
+    restart: always
+
+  db:
+    image: redis:alpine</pre>
+        </div>
+    </div>
+
+    <!-- ANSIBLE -->
+    <div id="ansible" class="content-section">
+        <h1>Ansible & Swarm Deploy</h1>
+        <span class="filename">inventory.ini</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>[managers]
+localhost ansible_connection=local</pre>
+        </div>
+
+        <span class="filename">swarm-deploy.yml</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>- name: Swarm Deploy
+  hosts: managers
+  become: yes
+  tasks:
+    - name: Init Swarm
+      community.docker.docker_swarm:
+        state: present
+
+    - name: Deploy Service
+      community.docker.docker_swarm_service:
+        name: my-web-service
+        image: httpd:latest
+        publish:
+          - { published_port: 8083, target_port: 80 }
+        replicas: 2</pre>
+        </div>
+
+        <h2>Deployment Commands</h2>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>ansible-galaxy collection install community.docker
+ansible-playbook -i inventory.ini swarm-deploy.yml
+docker service ls</pre>
+        </div>
+    </div>
+
+    <!-- MODULE 6 -->
+    <div id="mod6" class="content-section">
+        <h1>Module 6: Self Healing (Consul)</h1>
+        <h2>Step 1: Setup WebApp Container</h2>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>docker run -d --name webapp -p 8080:8080 nginx</pre>
+        </div>
+
+        <h2>Step 2: Install and Run Consul</h2>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>sudo apt install consul -y
+consul agent -dev</pre>
+        </div>
+
+        <span class="filename">Consul Config (webapp.json)</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>{
+"script":{
+   "name":"webapp",
+    "port":"8080",
+    "check":{
+        "http":"http://localhost:8080",
+        "interval":10
+      }
+     }
+}</pre>
+        </div>
+
+        <h2>Step 3: Heal Script</h2>
+        <span class="filename">heal.sh</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>if curl -s http://localhost:8080 > /dev/null; then
+    echo "Service is healthy"
+else
+    echo "restarting the application"
+    docker restart webapp
+fi</pre>
+        </div>
+
+        <h2>Step 4: Execute and Test</h2>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>chmod +x heal.sh
+consul watch -type=service -service=webapp /bin/bash heal.sh
+
+# Test Working
+docker stop webapp</pre>
+        </div>
+    </div>
+
+    <!-- CICD PYTEST -->
+    <div id="cicd" class="content-section">
+        <h1>CI/CD: Pytest Workflow</h1>
+        <span class="filename">app.py</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>def add(a, b):
+    return a + b
+
+def greet(name):
+    return f'Hello {name}'</pre>
+        </div>
+
+        <span class="filename">test_app.py</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>from app import add, greet
+
+def test_add():
+    assert add(2, 3) == 5
+
+def test_greet():
+    assert greet('World') == 'Hello World'</pre>
+        </div>
+
+        <span class="filename">Github Action (.yml)</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>on: push
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install pytest
+          pytest test_app.py -v</pre>
+        </div>
+    </div>
+
+    <!-- JENKINS -->
+    <div id="jenkins" class="content-section">
+        <h1>Jenkins Pipeline</h1>
+        <span class="filename">Jenkinsfile</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>pipeline {
+  agent any
+  stages {
+    stage('Build') {
+      steps { sh 'npm install' } 
+    }
+    
+    stage('Test')  { 
+      steps { sh 'npm test' } 
+    }
+    
+    stage('Docker'){
+      steps { sh 'docker build -t app .' } 
+    }
+    
+    stage('Deploy'){
+      steps { 
+        sh 'docker login'
+        sh 'docker push username/myapp'
+      } 
+    }
+  }
+}</pre>
+        </div>
+    </div>
+
+    <!-- KUBERNETES -->
+    <div id="k8s" class="content-section">
+        <h1>Kubernetes (K8s)</h1>
+        <h2>Imperative Commands</h2>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>minikube start --driver=docker
+kubectl create deployment myapp --image=nginx
+kubectl expose deployment myapp --port=80 --type=NodePort
+kubectl scale deployment myapp --replicas=3
+kubectl get all
+minikube service myapp
+kubectl delete deployment myapp
+kubectl delete service myapp</pre>
+        </div>
+
+        <h2>Declarative Manifest</h2>
+        <span class="filename">myapp.yaml</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-svc
+spec:
+  type: NodePort
+  selector: {app: web}
+  ports:
+  - port: 80
+    targetPort: 80</pre>
+        </div>
+    </div>
+
+    <!-- GITHUB ACTIONS DOCKER -->
+    <div id="actions" class="content-section">
+        <h1>CI/CD: GitHub Actions to Docker Hub</h1>
+        <span class="filename">Dockerfile</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>FROM python:3.10-slim
+WORKDIR /app
+COPY . .
+EXPOSE 9000
+CMD ["python", "app.py"]</pre>
+        </div>
+
+        <span class="filename">Github Action (.yml)</span>
+        <div class="code-block">
+            <button class="copy-btn" onclick="copy(this)">Copy</button>
+<pre>on: push
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker login -u ${{secrets.DOCKER_USERNAME}} -p ${{secrets.DOCKER_PASSWORD}}
+          docker build -t ${{secrets.DOCKER_USERNAME}}/app:latest .
+          docker push ${{secrets.DOCKER_USERNAME}}/app:latest</pre>
+        </div>
+    </div>
+</main>
+
+<script>
+    function show(id) {
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function copy(btn) {
+        const code = btn.nextElementSibling.innerText;
+        navigator.clipboard.writeText(code);
+        const oldText = btn.innerText;
+        btn.innerText = "Copied!";
+        setTimeout(() => btn.innerText = oldText, 1500);
+    }
+</script>
+
+</body>
+</html>
